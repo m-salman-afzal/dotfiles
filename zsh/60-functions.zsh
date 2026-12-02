@@ -72,3 +72,6 @@ function uuac {
     'apt update && apt -o Dpkg::Progress-Fancy=0 upgrade --with-new-pkgs -y' \
     "sudo -u $USER mise upgrade"
 }
+
+#* gh's API calls go through the Vyro VPN inside ~/work; git is covered by .config/git/vyro-vpn.gitconfig (vyro-vpn.md)
+gh() { [[ $PWD/ == $HOME/work/* ]] && local -x HTTPS_PROXY=socks5h://10.200.0.2:1080; command gh "$@"; }

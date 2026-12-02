@@ -23,3 +23,5 @@
 	tree = log --graph --decorate --oneline --all
 [push]
 	autoSetupRemote = true
+[includeIf "gitdir:~/work/"]
+	path = ~/.config/git/vyro-vpn.gitconfig
