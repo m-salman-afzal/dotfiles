@@ -34,4 +34,16 @@ claude = "latest"
 [settings]
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
 activate_shims = true
-minimum_release_age_excludes = ["claude", "pi", "grok", "opencode", "codex", "oh-my-posh", "pnpm", "bun", "node", "copilot"]
+minimum_release_age_excludes = [
+  "claude",
+  "pi",
+  "grok",
+  "opencode",
+  "codex",
+  "oh-my-posh",
+  "pnpm",
+  "bun",
+  "node",
+  "copilot",
+  "antigravity-cli",
+]

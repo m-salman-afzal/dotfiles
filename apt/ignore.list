@@ -10,6 +10,7 @@ cryptsetup
 cryptsetup-initramfs
 cuda-keyring
 dash
+dbus-broker
 debian-archive-keyring
 diffutils
 docker-ce
@@ -80,7 +81,7 @@ libzbar0t64
 libzxing3
 linux-generic
 linux-headers-7.0.0-15-generic
-linux-modules-nvidia-615-open-generic
+linux-modules-nvidia-620-open-generic
 m17n-db
 memtester
 meson
@@ -88,8 +89,9 @@ mutter
 ncurses-base
 ncurses-bin
 network-manager-openconnect
-nvidia-driver-615-open
+nvidia-driver-620-open
 nvtop
+openssh-client-gssapi
 oxygen-sounds
 pastebinit
 phonon4qt6-backend-vlc

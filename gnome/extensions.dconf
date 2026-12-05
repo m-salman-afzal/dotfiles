@@ -96,7 +96,7 @@ use-vertical-gradient=false
 visualization-mode='led-bars'
 
 [auto-move-windows]
-application-list=['com.slack.Slack.desktop:3', 'app.zen_browser.zen.desktop:3', 'com.google.Chrome.desktop:2', 'com.mitchellh.ghostty.desktop:1', 'com.microsoft.VSCode.desktop:2', 'com.valvesoftware.Steam.desktop:4', 'com.github.AppManager.desktop:1', 'com.jetbrains.DataGrip.desktop:2']
+application-list=['com.slack.Slack.desktop:3', 'app.zen_browser.zen.desktop:3', 'com.google.Chrome.desktop:2', 'com.mitchellh.ghostty.desktop:1', 'com.valvesoftware.Steam.desktop:4', 'com.github.AppManager.desktop:1', 'com.jetbrains.DataGrip.desktop:2', 'com.microsoft.VSCode.desktop:2']
 
 [blur-my-shell]
 debug=false
@@ -198,9 +198,9 @@ last-prefs-version=48
 prefs-open-count=3
 
 [chromaleon]
-accent-color='#757acc'
+accent-color='#3a80e9'
 create-shortcut=false
-custom-color=false
+custom-color=true
 custom-css=true
 darker=true
 gnome-colors=false
@@ -512,9 +512,6 @@ schema-version=2
 selected-curve='preset:ease-out-expo'
 workspace-switch=false
 
-[notification-timeout]
-timeout=5000
-
 [simple-weather]
 always-packaged-icons=true
 details-list=['feelsLike', 'conditionText', 'gusts', 'pressure', 'cloudCover', 'humidity', 'uvIndex', 'precipitation']
@@ -557,9 +554,8 @@ dynamic-keybinding-behavior=3
 focus-hint=0
 focus-hint-color='rgb(179,76,179)'
 import-layout-examples=false
-last-version-installed=54
+last-version-installed=56
 maximize-with-gap=false
-overridden-settings={'org.gnome.mutter.edge-tiling': <@mb nothing>}
 restore-window=['<Super>Down']
 search-popup-layout=@as []
 single-screen-gap=0

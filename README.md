@@ -20,7 +20,7 @@ What it does, in order:
 1. **initTerminal.sh** — generates the two SSH keys (auth + commit signing), prints them and waits until they're added
    to GitHub, clones this repo, stows the symlinks (the distro `.bashrc`/`.profile` stay as they are), installs zsh and
    makes it the default shell.
-2. **initApt.sh** — sets up the third-party apt sources (mise via `extrepo`, the ghostty PPA — keys fetched
+2. **initApt.sh** — sets up the third-party apt sources (mise via `extrepo`, the ghostty and myna PPAs — keys fetched
    fresh from the vendors) and installs openlogi's GitHub-release .deb, then installs every package in
    `apt/packages.list`, raises the inotify watch/instance limits in
    `/etc/sysctl.d/99-inotify.conf` (file watchers hit `ENOSPC` on the defaults), installs the
@@ -46,3 +46,6 @@ What it does, in order:
 
 The lists and settings dumps are refreshed automatically by the daily sync in `zsh/80-sync-dotfiles.zsh` (one refresher per kind in `zsh/sync/`), so they always reflect
 the current machine.
+
+Everything changed on the machine outside those lists (`/etc` edits, disabled services, flatpak overrides, patched
+extensions, …) is recorded, with undo steps, in `system-changes/` (one file per category).

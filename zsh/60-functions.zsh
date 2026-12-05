@@ -65,13 +65,13 @@ cycle-sink() {
 #  Progress-Fancy=0: dpkg's bottom progress bar sets a scroll region, and dekit keeps no scrollback while one is set.
 #  mise drops back to $USER (expanded here, before sudo) so tools land in ~/.local/share/mise, not root's.
 #  Updates only: autoremove, clean and unused flatpak runtimes are bigBangCleanup's (45-cleanup.zsh).
-function uuac {
+function uu {
   sudo "$(mise which dekit)" mprocs --names snap,flatpak,apt,mise \
     'snap refresh' \
     'flatpak update -y' \
-    'apt update && apt -o Dpkg::Progress-Fancy=0 upgrade --with-new-pkgs -y' \
+    'apt update && apt -o Dpkg::Progress-Fancy=0 upgrade -y' \
     "sudo -u $USER mise upgrade"
 }
 
-#* gh's API calls go through the Vyro VPN inside ~/work; git is covered by .config/git/vyro-vpn.gitconfig (vyro-vpn.md)
-gh() { [[ $PWD/ == $HOME/work/* ]] && local -x HTTPS_PROXY=socks5h://10.200.0.2:1080; command gh "$@"; }
+#* gh's API calls go through the Vyro VPN for Vyro-ai repos (origin remote, or an argument naming the org); git is covered by .config/git/vyro-vpn.gitconfig (system-changes/network.md)
+gh() { [[ $(git remote get-url origin 2>/dev/null) == *[:/]Vyro-ai/* || "$*" == *Vyro-ai* ]] && local -x HTTPS_PROXY=socks5h://10.200.0.2:1080; command gh "$@"; }

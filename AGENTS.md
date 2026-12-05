@@ -4,6 +4,15 @@ Personal dotfiles for one Ubuntu 26.04 / GNOME laptop, linked into `$HOME` with 
 the machine from scratch. No build or test suite: verify with `zsh -n <file>` / `bash -n <file>`
 (+ `shellcheck` and `shfmt -l` for the bash scripts; shfmt takes its style from `.editorconfig`), then a new shell.
 
+## System changes ledger
+
+`system-changes/` lists the hacks and workarounds on this machine: `/etc` edits, disabled/masked units,
+udev/sysctl rules, flatpak overrides and permissions, patched or hand-edited app files, anything done because the
+stock setup didn't work. Not plain app installs that work as expected, and not settings changed in an app's own UI. One file per category; `system-changes/README.md` is the index (a new category = a new file
++ a row there). Any change you make or find gets an entry in its category file in the same turn: one bold line (what ·
+status), a `Why:` line, then a code block with the exact commands/config and `# undo` lines. Present state only, no
+dates or history; undoing or losing a change deletes its entry. Don't record such changes anywhere else.
+
 ## Stow
 
 - Invocation: `stow -d "$HOME/dotfiles" -t "$HOME" .` — NOT `stow -d "$HOME" -t "$HOME" dotfiles`, which stow 2.4
@@ -13,6 +22,8 @@ the machine from scratch. No build or test suite: verify with `zsh -n <file>` / 
 - `~/.zshrc`, `~/.gitconfig`, `~/.icons`, `~/.poshthemes`, `~/.vscode/settings.json` and most of
   `~/.config/*` are symlinks into this repo. The Edit tool refuses symlinks — edit the file under `~/dotfiles/`.
 - `.config/autostart/` is one folded symlink, so login entries that apps write themselves land in the repo too.
+- Never stow `~/.config/gtk-{3,4}.0`: ChromaLeon and AppManager rewrite `gtk.css` themselves, and stow's relative
+  symlinks dangle inside flatpak sandboxes, so flatpaks lose the accent colour.
 
 ## Generated vs hand-maintained
 
@@ -86,12 +97,11 @@ inside its function between the daily gate and the commit prompt — so they sha
 
 - `initTerminal.sh` runs under `curl | bash`: interactive `read`s need `</dev/tty`, and `ssh` needs `-n`.
 - One package with no installation candidate fails the whole `apt install` of `packages.list`, so `initApt.sh` puts
-  every third-party deb's source in place first: mise (`extrepo`), ghostty (PPA), openlogi (GitHub-release .deb, no
+  every third-party deb's source in place first: mise (`extrepo`), ghostty (PPA), myna-config (PPA), openlogi (GitHub-release .deb, no
   repo — apt never upgrades it). A new third-party deb in `packages.list` needs a step there too.
 - `/etc` config can't be stowed, so it lives inline in `initApt.sh`: `/etc/sysctl.d/99-inotify.conf` (raised inotify
-  limits; defaults run out under VS Code/bundlers) and `/etc/udev/rules.d/80-uinput.rules`, which Handy's dictation
-  needs (it types via ydotool → `/dev/uinput`). Neither file is dpkg-owned; don't "clean up" either. New `/etc` config
-  goes in that script too.
+  limits; defaults run out under VS Code/bundlers). It isn't dpkg-owned; don't "clean it up". New `/etc` config goes in
+  that script too.
 - `/usr/local/bin/wl-copy` is a shim from `usr-local-bin/wl-copy`, which `initApt.sh` installs as a copy. Inside
   Ghostty and VS Code terminals it sends copies as OSC 52, because the real wl-copy steals focus on GNOME (no
   data-control protocol) and makes the window blink. Edit the repo file, then re-run the `sudo install` line. It

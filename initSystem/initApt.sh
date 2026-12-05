@@ -13,6 +13,9 @@ sudo extrepo enable mise
 #* no installation candidate fails the whole `apt install`. A new third-party deb in packages.list needs a step here.
 #* ghostty (default terminal) — not in Ubuntu's archive; mkasberg's PPA builds it for each release
 sudo add-apt-repository -y --no-update ppa:mkasberg/ghostty-ubuntu
+#* myna-config (Myna dictation's settings app + HUD; the Myna snaps come from initSnap.sh) — only in Canonical's
+#* desktop-team PPA
+sudo add-apt-repository -y --no-update ppa:canonical-desktop-team/myna
 
 sudo apt update
 #* openlogi (Logitech mouse/keyboard settings) — GitHub release .deb only, no apt repo, so apt never upgrades it;
@@ -28,19 +31,9 @@ grep -vxFf "$DOT/apt/blocked.list" "$DOT/apt/packages.list" | xargs -r sudo apt 
 sudo apt install -y vim
 sudo update-alternatives --set editor /usr/bin/vim.basic
 
-#* ydotool /dev/uinput access — Handy (voice dictation, an AppImage from appimage/apps.list, installed later by
-#* initAppImage.sh) types its transcript by faking keystrokes. Left on its own it uses enigo → the XDG RemoteDesktop
-#* portal, and GNOME re-prompts "Allow remote interaction" on EVERY paste with no way to persist the grant.
-#* ydotool injects through /dev/uinput instead and never touches the portal. The udev rule is the part Handy's
-#* README omits: the node is root:root by default, so ydotoold can't open it as you. Not stowable (/etc).
-#* Once Handy is installed, set its `typing_tool` to "ydotool" (~/.local/share/com.pais.handy/settings_store.json).
-echo 'KERNEL=="uinput", GROUP="input", MODE="0660", OPTIONS+="static_node=uinput"' \
-	| sudo tee /etc/udev/rules.d/80-uinput.rules > /dev/null
-sudo udevadm control --reload-rules && sudo udevadm trigger
-sudo usermod -aG input "$USER" #* group membership needs a re-login to take effect
-#* package-shipped user unit (/usr/lib/systemd/user/ydotool.service) — runs ydotoold at login.
-#* `|| true`: no session bus when this is driven headlessly, and set -e would abort the whole bootstrap.
-systemctl --user enable --now ydotool.service || true
+#* openlogi-agent reads the mouse's evdev node to catch button presses; at login it can run before its udev
+#* uaccess ACL lands, and the `input` group covers that gap. Membership needs a re-login to take effect.
+sudo usermod -aG input "$USER"
 
 #* inotify limits — distro defaults run out under VS Code / bundlers / file watchers
 #* ("ENOSPC: System limit for number of file watchers reached"). Not stowable: /etc, not $HOME.

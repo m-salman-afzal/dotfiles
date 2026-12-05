@@ -6,10 +6,6 @@ alias python="/usr/bin/python3"
 
 alias srs="sudo systemctl start redis-server"
 
-alias disableKernelIpv6="sudo sysctl -w net.ipv6.conf.all.disable_ipv6=1 && sudo sysctl -w net.ipv6.conf.default.disable_ipv6=1"
-
-alias enableKernelIpv6="sudo sysctl -w net.ipv6.conf.all.disable_ipv6=0 && sudo sysctl -w net.ipv6.conf.default.disable_ipv6=0"
-
 #* rclone
 alias mountChatlyCdn="rclone mount r2CloudflareStorageChatly:chatly ~/r2mount --daemon"
 alias mountProtonDrive="rclone mount protonDrive: ~/protonDriveMount --daemon"

@@ -2,14 +2,25 @@
 #* wl-copy shim, installed to /usr/local/bin (ahead of /usr/bin) by initSystem/initApt.sh.
 #* GNOME's compositor has no data-control protocol, so the real wl-copy maps a hidden window and steals keyboard
 #* focus to set the clipboard: the terminal blinks inactive→active on every copy (Claude Code, turbo, nvim, `| wl-copy`).
-#* Inside Ghostty or VS Code's terminal, hand the text to the terminal as OSC 52 instead; the terminal sets the clipboard
+#* Inside Ghostty, VS Code's terminal or tmux, hand the text to the terminal as OSC 52 instead; the terminal sets the clipboard
 #* without a focus change (Ghostty natively, VS Code through the xterm clipboard addon it always loads).
 #* Anything else (other terminals, GUI callers, images, --clear, text given as arguments) runs the real wl-copy.
 # shortcut: OSC 52 only sticks while the terminal is the focused window (Mutter's rule), so a copy from an unfocused
 # terminal is silently dropped; if background copies matter, fall back to the real wl-copy for them.
 real=/usr/bin/wl-copy
-case $TERM_PROGRAM in ghostty | vscode) ;; *) exec "$real" "$@" ;; esac
-{ true >/dev/tty; } 2>/dev/null || exec "$real" "$@"
+case $TERM_PROGRAM in
+ghostty | vscode) ;;
+#* tmux drops app OSC 52 unless set-clipboard is on (Aggregor's tmux.conf sets it; tmux's default "external" doesn't)
+tmux) [ "$(tmux show -gv set-clipboard 2>/dev/null)" = on ] || exec "$real" "$@" ;;
+*) exec "$real" "$@" ;;
+esac
+tty=/dev/tty
+#* Claude Code spawns clipboard tools detached (setsid), so there is no controlling tty: use the parent's terminal instead
+if ! { true >"$tty"; } 2>/dev/null; then
+	tty=$(readlink "/proc/$PPID/fd/0")
+	case $tty in /dev/pts/*) ;; *) exec "$real" "$@" ;; esac
+	{ true >"$tty"; } 2>/dev/null || exec "$real" "$@"
+fi
 
 sel=c type=
 for a; do
@@ -34,4 +45,4 @@ if [ -s "$tmp" ] && [ "$(file -b --mime-encoding "$tmp")" = binary ]; then
 	"$real" "$@" <"$tmp"
 	exit
 fi
-printf '\033]52;%s;%s\a' "$sel" "$(base64 -w0 "$tmp")" >/dev/tty
+printf '\033]52;%s;%s\a' "$sel" "$(base64 -w0 "$tmp")" >"$tty"

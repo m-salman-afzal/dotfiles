@@ -1,5 +1,5 @@
 [/]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/myna/']
 terminal=@as []
 
 [custom-keybindings/custom0]
@@ -7,12 +7,12 @@ binding='<Control><Alt>t'
 command='ghostty'
 name='Ghostty'
 
-[custom-keybindings/custom1]
-binding='<Control><Alt>space'
-command='/home/satop/Applications/Handy --toggle-transcription'
-name='handy'
-
 [custom-keybindings/custom2]
 binding='<Shift><Super>o'
 command='zsh -ic cycle-sink'
 name='cycle-sink'
+
+[custom-keybindings/myna]
+binding='<Control><Alt>space'
+command='gdbus call --session --dest com.canonical.Myna.Dictation --object-path /com/canonical/Myna/Dictation --method com.canonical.Myna.Dictation.Toggle'
+name='Dictation'
