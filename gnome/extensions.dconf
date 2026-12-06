@@ -198,14 +198,14 @@ last-prefs-version=48
 prefs-open-count=3
 
 [chromaleon]
-accent-color='#3a80e9'
+accent-color='#11a0b0'
 create-shortcut=false
-custom-color=true
+custom-color=false
 custom-css=true
 darker=true
 gnome-colors=false
 last-error=''
-morewaita=true
+morewaita=false
 prefer-light=false
 recolor-apps=true
 recolor-folders=true
@@ -393,6 +393,9 @@ show-sliders-in-submenu=false
 show-value-label=true
 step-change-keyboard=2.0
 
+[draw-on-gnome/drawing]
+tool-palette=('Palette', ['rgb(255,105,180):HotPink', 'rgb(0,255,255):Cyan', 'rgb(255,255,0):yellow', 'rgb(255,69,0):Orangered', 'rgb(127,255,0):Chartreuse', 'rgb(148,0,211):DarkViolet', 'rgb(255,255,255):White', 'rgb(190,190,190):Gray', 'rgb(0,0,0):Black'])
+
 [dynamic-music-pill]
 action-hover='none'
 always-show-pill=true
@@ -504,6 +507,7 @@ workspaces-in-app-grid=true
 world-clock=true
 
 [no-screenshot-box]
+mute-screenshot-sound=false
 screenshot-on-release=false
 
 [nonlinear-animation]
@@ -603,7 +607,7 @@ workspace-switching-states='DEFAULT'
 name=''
 
 [vertical-workspaces]
-aaa-loading-profile=false
+aaa-loading-profile=true
 activate-settings-window=2
 always-activate-selected-window=false
 animation-speed-factor=1

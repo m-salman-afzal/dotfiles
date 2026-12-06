@@ -9,7 +9,7 @@ set -euo pipefail
 #* desktop by unpacking a core dump into tmpfs /tmp, and apport-autoreport sat failed for 30 s at every boot.
 #* gdb / coredumpctl cover the rare real debugging need. whoopsie is static, so mask, not disable.
 sudo sed -i 's/^enabled=1/enabled=0/' /etc/default/apport
-sudo systemctl disable --now apport.service apport-autoreport.timer apport-autoreport.path apport-forward.socket
+sudo systemctl disable --now apport-autoreport.timer apport-autoreport.path apport-forward.socket
 sudo systemctl mask --now whoopsie.service whoopsie.path
 sudo rm -f /var/crash/*
 

@@ -10,6 +10,18 @@ writes to the parent's pts; tmux only when `set-clipboard on` (Aggregor's tmux.c
 sudo install -m 755 ~/dotfiles/usr-local-bin/wl-copy /usr/local/bin/wl-copy
 ```
 
+**Screenshots: Gradia on F8 instead of Flameshot** · bootstrap `initGnomeExtension.sh` (`gnome/media-keys.dconf`)
+
+Why: on GNOME Wayland, apps that capture without GNOME's screenshot UI (Flameshot as Flatpak, deb or snap) go through
+the portal, and the Shell paints a full-screen white flash for them with no setting to turn it off (gnome-shell#3866).
+Gradia's `--screenshot` asks the portal for an interactive capture: GNOME's own screenshot UI, no flash, and the shot
+opens in Gradia's editor.
+
+```sh
+# Settings → Keyboard → Custom Shortcuts
+name='gradia screenshot'  command='flatpak run be.alexandervanhee.gradia --screenshot'  binding='F8'
+```
+
 **Zen mod "Sidebar Expand on Hover" installed by hand** · manual
 
 Why: the Zen theme store repo is archived, so the built-in updater never brings mod updates.

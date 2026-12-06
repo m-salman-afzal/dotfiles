@@ -1,11 +1,16 @@
 [/]
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/myna/']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/myna/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/']
 terminal=@as []
 
 [custom-keybindings/custom0]
 binding='<Control><Alt>t'
 command='ghostty'
 name='Ghostty'
+
+[custom-keybindings/custom1]
+binding='F8'
+command='flatpak run be.alexandervanhee.gradia --screenshot'
+name='gradia screenshot'
 
 [custom-keybindings/custom2]
 binding='<Shift><Super>o'

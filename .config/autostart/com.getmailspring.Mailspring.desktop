@@ -2,7 +2,7 @@
 Name=Mailspring
 Comment=The best email app for people and teams at work
 GenericName=Mail Client
-Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=mailspring --file-forwarding com.getmailspring.Mailspring --background @@u %U @@
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=mailspring --file-forwarding com.getmailspring.Mailspring @@u %U @@
 Icon=com.getmailspring.Mailspring
 Type=Application
 Categories=GNOME;GTK;Network;Email;
@@ -10,7 +10,6 @@ Keywords=email;internet;
 MimeType=x-scheme-handler/mailto;x-scheme-handler/mailspring;
 Actions=NewMessage
 X-GNOME-UsesNotifications=true
-X-Flatpak-RenamedFrom=Mailspring.desktop;
 X-Flatpak=com.getmailspring.Mailspring
 
 [Desktop Action NewMessage]
