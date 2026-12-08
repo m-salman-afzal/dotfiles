@@ -37,6 +37,10 @@ for a; do
 	esac
 done
 
+#* Claude Code sends its own OSC 52 for the clipboard. A second write from the same keypress is dropped by Mutter 51.0
+#* without telling Ghostty, which then keeps pasting that text and ignores every later copy from other apps.
+[ "$sel" = c ] && [ "$(cat /proc/$PPID/comm 2>/dev/null)" = claude ] && { cat >/dev/null; exit 0; }
+
 tmp=$(mktemp) || exec "$real" "$@"
 trap 'rm -f "$tmp"' EXIT
 cat >"$tmp"

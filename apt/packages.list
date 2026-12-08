@@ -19,6 +19,8 @@ myna-config
 openlogi
 pkg-config
 ppa-purge
+resources
+smem
 ubuntu-restricted-addons
 unzip
 whois

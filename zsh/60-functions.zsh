@@ -10,6 +10,36 @@ devcap() {
   systemd-run --user --scope -p MemoryMax=11G -p MemorySwapMax=0 --collect -- "$@"
 }
 
+# smem -t -k -P without smem: Swap/USS/PSS/RSS per process whose command line matches a pgrep -f pattern, sorted by
+# PSS, with totals. PSS splits shared pages between sharers (real RAM); RSS counts them once per process, like btop;
+# USS is what quitting the process frees. Usage: pss zen
+pss() {
+  local p pids=($(pgrep -f -- "$1"))  # -f: Firefox/Zen rename child processes ("Web Content"), so names miss them
+  pids=(${pids:#($$|$PPID)})  # a `zsh -c 'pss zen'` caller has the pattern in its own command line
+  (( $#pids )) || { echo "pss: no process matches '$1'" >&2; return 1; }
+  for p in $pids; do
+    # ENVIRON, not -v: awk -v would mangle backslashes in the command line
+    CMD=$(tr '\0' ' ' </proc/$p/cmdline 2>/dev/null) awk -v pid=$p -v user=$(stat -c %U /proc/$p 2>/dev/null) '
+      /^Rss:/ {r = $2} /^Pss:/ {s = $2} /^Private_(Clean|Dirty):/ {u += $2} /^Swap:/ {w = $2}
+      END {if (r != "") printf "%s\t%s\t%d\t%d\t%d\t%d\t%s\n", pid, user, w, u, s, r, ENVIRON["CMD"]}
+    ' /proc/$p/smaps_rollup 2>/dev/null
+  done | sort -t$'\t' -k5,5n | awk -F'\t' '
+    function h(k) { return k >= 1048576 ? sprintf("%.1fG", k / 1048576) : k >= 1024 ? sprintf("%.1fM", k / 1024) : k "K" }
+    BEGIN {printf "%8s %-8s %-36s %8s %8s %8s %8s\n", "PID", "User", "Command", "Swap", "USS", "PSS", "RSS"}
+    {printf "%8s %-8s %-36.36s %8s %8s %8s %8s\n", $1, $2, $7, h($3), h($4), h($5), h($6); w += $3; u += $4; s += $5; r += $6; n++}
+    END {printf "%s\n%8d %-8s %-36s %8s %8s %8s %8s\n", "--------------------------------------------------------------------------------------", n, "", "", h(w), h(u), h(s), h(r)}'
+}
+
+# Every process's memory grouped by app in the dekit TUI: a folder per app (sorted by PSS), a task per process showing its
+# numbers and full command line. A snapshot (memtree.js); rerun to refresh. The runner is stopped when the TUI quits.
+memtree() {
+  local dir=$HOME/.cache/memtree
+  mkdir -p $dir && (cd $dir && dekit $HOME/dotfiles/zsh/memtree.js) || return
+  dekit -C $dir runner stop &>/dev/null  # a runner left over from a killed terminal would keep the old snapshot
+  dekit -C $dir up >/dev/null && dekit -C $dir attach
+  dekit -C $dir runner stop &>/dev/null  # q in the TUI already stops it; detach (C-a d) leaves it running
+}
+
 # remove all files/folder from current and children dirs
 rmrf() {
   rm -rf ./**/$1

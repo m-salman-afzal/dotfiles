@@ -4,7 +4,9 @@
 
 Why: GNOME has no data-control protocol, so the real wl-copy grabs focus to set the clipboard, and the window blinks
 on every copy from Claude Code, turbo or nvim. Claude Code starts it detached (no controlling tty), so the shim
-writes to the parent's pts; tmux only when `set-clipboard on` (Aggregor's tmux.conf).
+writes to the parent's pts; tmux only when `set-clipboard on` (Aggregor's tmux.conf). It skips the clipboard
+write when Claude Code calls it: Claude Code sends its own OSC 52, and Mutter 51.0 silently drops a second write from the
+same keypress, which leaves Ghostty pasting stale text (fixed upstream in Mutter 51.1).
 
 ```sh
 sudo install -m 755 ~/dotfiles/usr-local-bin/wl-copy /usr/local/bin/wl-copy
