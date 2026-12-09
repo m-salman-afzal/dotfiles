@@ -1,1 +1,13 @@
-/var/lib/flatpak/exports/share/applications/net.nokyan.Resources.desktop
+[Desktop Entry]
+Name=Resources
+Comment=Keep an eye on system resources
+Type=Application
+Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=resources net.nokyan.Resources
+Terminal=false
+Categories=System;
+Keywords=System;Resources;Monitor;Processes;Usage;Task;Manager;CPU;RAM;Memory;GPU;Performance;Power;Battery;
+Icon=net.nokyan.Resources
+StartupNotify=true
+X-Purism-FormFactor=Workstation;Mobile;
+X-Flatpak=net.nokyan.Resources
+X-GNOME-Autostart-enabled=false

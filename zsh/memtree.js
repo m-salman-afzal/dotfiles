@@ -17,6 +17,11 @@ const field = (text, name) => Number(text.match(new RegExp(`^${name}:\\s+(\\d+)`
 const safe = (s) => s.replace(/[^A-Za-z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 22) || "x";
 const pad = (s, n) => String(s).padStart(n);
 const read = (path) => std.fs.read(path).catch(() => null);
+const c = (code, s) => `\x1b[${code}m${s}\x1b[0m`; // the pane is a pty, so SGR colours render there (not in the sidebar)
+const sizeColor = (s) => (s.endsWith("G") ? "1;31" : /^\d{3,}M$/.test(s) ? "33" : s === "-" ? "2" : "32");
+// shortcut: 19 = what fits before " DONE " in a folder at the default sidebar width 30; change it with tui.sidebar.width
+const LABEL_W = 19;
+const label = (name, size) => name.slice(0, LABEL_W - size.length - 1).padEnd(LABEL_W - size.length) + size;
 
 // app-flatpak-com.google.Chrome-123.scope → com.google.Chrome; app-gnome-org.gnome.Resources-9.scope → org.gnome.Resources
 function unitToId(unit) {
@@ -83,9 +88,11 @@ const sorted = [...groups.values()].sort((a, b) => b.readable - a.readable || b.
 
 // smallest first: a long table scrolls in the pane, so the biggest rows and the header end up next to the totals
 const table = (rows, total, nLabel, label) => {
-  const line = (r) => `${pad(r.pss, 7)} ${pad(r.uss, 7)} ${pad(r.rss, 7)} ${pad(r.swap, 7)}  ${pad(r.n, 7)}  ${r.label}`;
-  const head = line({ pss: "PSS", uss: "USS", rss: "RSS", swap: "Swap", n: nLabel, label });
-  return [head, ...rows.map(line).reverse(), head, line(total)].join("\n");
+  const line = (r, paint) =>
+    `${["pss", "uss", "rss", "swap"].map((k) => paint(r[k], pad(r[k], 7))).join(" ")}  ${c("2", pad(r.n, 7))}  ${r.label}`;
+  const row = (r) => line(r, (v, s) => c(sizeColor(v), s));
+  const head = c("1;36", line({ pss: "PSS", uss: "USS", rss: "RSS", swap: "Swap", n: nLabel, label }, (v, s) => s));
+  return [head, ...rows.map(row).reverse(), head, row({ ...total, label: c("1", total.label) })].join("\n");
 };
 const totals = (ps) =>
   Object.fromEntries(["pss", "uss", "rss", "swap"].map((k) => [k, ps.some((p) => p.readable) || k === "rss" || k === "swap" ? h(sum(ps, k)) : "-"]));
@@ -93,15 +100,16 @@ const totals = (ps) =>
 await std.fs.rm("out", { recursive: true }).catch(() => {});
 await std.fs.mkdir("out");
 const yaml = ["tasks:"];
-const task = async (key, text) => {
+const task = async (key, text, lbl) => {
   const file = `out/${yaml.length}.txt`;
   await std.fs.write(file, `${text}\n`);
   yaml.push(`  ${key}:`, `    type: job`, `    autostart: true`, `    cmd: ["cat", "${file}"]`);
+  if (lbl) yaml.push(`    label: ${JSON.stringify(lbl)}`);
 };
 
 await task(
   "overview",
-  `All processes by app, PSS order (RSS for apps whose memory only root can read)\n\n` +
+  `${c("1", "All processes by app")}, PSS order ${c("2", "(RSS for apps whose memory only root can read)")}\n\n` +
     table(
       sorted.map((g) => ({ ...totals(g.procs), n: g.procs.length, label: g.name })),
       { ...totals(procs), n: procs.length, label: "total" },
@@ -118,23 +126,27 @@ for (const g of sorted) {
   yaml.push(`  ${folder}/:`, `    collapsed: true`);
   await task(
     `${folder}/summary`,
-    `${g.name}  (${g.id})\nunits: ${[...new Set(g.procs.map((p) => p.unit))].join(", ")}\n\n` +
+    `${c("1;36", g.name)}  ${c("2", `(${g.id})`)}\n${c("2", "units:")} ${[...new Set(g.procs.map((p) => p.unit))].join(", ")}\n\n` +
       table(
         g.procs.map((p) => ({ ...totals([p]), n: p.pid, label: p.comm })),
         { ...totals(g.procs), n: g.procs.length, label: "total" },
         "pid",
         "Process",
       ),
+    label("summary", h(g.size)),
   );
   for (const p of g.procs) {
     const parent = byPid.get(p.ppid);
     const t = totals([p]);
+    const k = (name, v) => `${c("2", name)} ${c(sizeColor(v), v)}`;
     await task(
-      `${folder}/${h(p.readable ? p.pss : p.rss)}_${p.pid}_${safe(p.comm)}`,
-      `${p.comm}   pid ${p.pid}   ${g.name}\n\n` +
-        `PSS ${t.pss}   USS ${t.uss}   RSS ${t.rss}   Swap ${t.swap}${p.readable ? "" : "   (owned by uid " + p.uid + ": PSS/USS need root)"}\n` +
-        `parent ${p.ppid} (${parent?.comm ?? "?"})   threads ${p.threads}   unit ${p.unit}\n\n` +
-        `${p.cmd}`,
+      `${folder}/${p.pid}`,
+      `${c("1", p.comm)}   ${c("2", "pid")} ${p.pid}   ${c("36", g.name)}\n\n` +
+        `${k("PSS", t.pss)}   ${k("USS", t.uss)}   ${k("RSS", t.rss)}   ${k("Swap", t.swap)}` +
+        `${p.readable ? "" : c("33", `   (owned by uid ${p.uid}: PSS/USS need root)`)}\n` +
+        `${c("2", "parent")} ${p.ppid} (${parent?.comm ?? "?"})   ${c("2", "threads")} ${p.threads}   ${c("2", "unit")} ${p.unit}\n\n` +
+        `${c("2", "$")} ${p.cmd}`,
+      label(`${safe(p.comm)} ${p.pid}`, h(p.readable ? p.pss : p.rss)),
     );
   }
 }
