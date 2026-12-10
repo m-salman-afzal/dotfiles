@@ -11,8 +11,6 @@ sudo extrepo enable mise
 
 #* Every third-party deb in packages.list needs its source in place before the list install below: one package with
 #* no installation candidate fails the whole `apt install`. A new third-party deb in packages.list needs a step here.
-#* ghostty (default terminal) — not in Ubuntu's archive; mkasberg's PPA builds it for each release
-sudo add-apt-repository -y --no-update ppa:mkasberg/ghostty-ubuntu
 #* myna-config (Myna dictation's settings app + HUD; the Myna snaps come from initSnap.sh) — only in Canonical's
 #* desktop-team PPA
 sudo add-apt-repository -y --no-update ppa:canonical-desktop-team/myna

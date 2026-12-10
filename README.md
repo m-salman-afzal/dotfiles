@@ -20,7 +20,7 @@ What it does, in order:
 1. **initTerminal.sh** — generates the two SSH keys (auth + commit signing), prints them and waits until they're added
    to GitHub, clones this repo, stows the symlinks (the distro `.bashrc`/`.profile` stay as they are), installs zsh and
    makes it the default shell.
-2. **initApt.sh** — sets up the third-party apt sources (mise via `extrepo`, the ghostty and myna PPAs — keys fetched
+2. **initApt.sh** — sets up the third-party apt sources (mise via `extrepo`, the myna PPA — keys fetched
    fresh from the vendors) and installs openlogi's GitHub-release .deb, then installs every package in
    `apt/packages.list`, raises the inotify watch/instance limits in
    `/etc/sysctl.d/99-inotify.conf` (file watchers hit `ENOSPC` on the defaults), installs the
@@ -32,7 +32,8 @@ What it does, in order:
 4. **initFlatpak.sh** — installs flatpak + flathub and every app in `flatpak/apps.list` (runtimes come along as
    dependencies).
 5. **initAppImage.sh** — installs AppManager, restores its per-app overrides (`appimage/custom.json`: custom update
-   links, prerelease toggles), then downloads every AppImage in `appimage/apps.list` and installs it through AppManager.
+   links, prerelease toggles), then downloads every AppImage in `appimage/apps.list` and installs it through AppManager, then copies Ghostty's
+   `xterm-ghostty` terminfo to `/etc/terminfo` (sudo strips the AppImage's own `TERMINFO`).
 6. **initSnap.sh** — installs every snap in `snap/apps.list` (bases and content snaps come along as dependencies).
 7. **initTrim.sh** — turns off stock Ubuntu pieces that only cost resources on a laptop (measured on the Victus,
    2026-09-20). apport + whoopsie: crash reporter, never prevents a crash, autoreport sat failed 30 s at boot, whoopsie

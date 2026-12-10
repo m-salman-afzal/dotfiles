@@ -12,6 +12,19 @@ same keypress, which leaves Ghostty pasting stale text (fixed upstream in Mutter
 sudo install -m 755 ~/dotfiles/usr-local-bin/wl-copy /usr/local/bin/wl-copy
 ```
 
+**Ghostty AppImage: xterm-ghostty terminfo in /etc/terminfo** · bootstrap `initAppImage.sh`
+
+Why: the AppImage hands `xterm-ghostty` only to its own shells, through `TERMINFO` pointing inside its FUSE mount,
+and sudo strips `TERMINFO`; Ubuntu's ncurses-term ships `ghostty` but not `xterm-ghostty`. Without this copy,
+`sudo nano`/`sudo less` inside Ghostty fail with "unknown terminal type".
+
+```sh
+cd "$(mktemp -d)" && ~/Applications/Ghostty --appimage-extract share/terminfo/x/xterm-ghostty > /dev/null
+sudo install -Dm644 squashfs-root/share/terminfo/x/xterm-ghostty /etc/terminfo/x/xterm-ghostty
+# undo
+sudo rm /etc/terminfo/x/xterm-ghostty && sudo rmdir /etc/terminfo/x
+```
+
 **Screenshots: Gradia on F8 instead of Flameshot** · bootstrap `initGnomeExtension.sh` (`gnome/media-keys.dconf`)
 
 Why: on GNOME Wayland, apps that capture without GNOME's screenshot UI (Flameshot as Flatpak, deb or snap) go through

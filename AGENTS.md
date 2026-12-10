@@ -97,7 +97,7 @@ inside its function between the daily gate and the commit prompt — so they sha
 
 - `initTerminal.sh` runs under `curl | bash`: interactive `read`s need `</dev/tty`, and `ssh` needs `-n`.
 - One package with no installation candidate fails the whole `apt install` of `packages.list`, so `initApt.sh` puts
-  every third-party deb's source in place first: mise (`extrepo`), ghostty (PPA), myna-config (PPA), openlogi (GitHub-release .deb, no
+  every third-party deb's source in place first: mise (`extrepo`), myna-config (PPA), openlogi (GitHub-release .deb, no
   repo — apt never upgrades it). A new third-party deb in `packages.list` needs a step there too.
 - `/etc` config can't be stowed, so it lives inline in `initApt.sh`: `/etc/sysctl.d/99-inotify.conf` (raised inotify
   limits; defaults run out under VS Code/bundlers). It isn't dpkg-owned; don't "clean it up". New `/etc` config goes in
@@ -123,10 +123,13 @@ inside its function between the daily gate and the commit prompt — so they sha
 
 - Editor: `EDITOR`/`VISUAL=nvim` in `zsh/10-env.zsh`, `core.editor = nvim` in `.gitconfig`; sudo strips env, so
   `initApt.sh` sets the system `editor` alternative to vim for visudo/sudoedit.
-- Terminal: Ghostty (deb, desktop id `com.mitchellh.ghostty.desktop`). Ctrl+Alt+T is the custom keybinding in
-  `gnome/media-keys.dconf` (the stock `terminal` key is empty); apps that ask for a terminal go through
-  `xdg-terminal-exec`, which reads the stowed `.config/xdg-terminals.list`. Keep it a deb, not the AppImage: the
-  AppImage's bundled GTK 4.24 broke the `performable:` Ctrl+V paste (Ghostty passed a raw ^V to the shell, 2026-11-02).
+- Terminal: Ghostty AppImage (pkgforge-dev's build, through AppManager, which writes the
+  `com.mitchellh.ghostty.desktop` entry). Ctrl+Alt+T is the custom keybinding in `gnome/media-keys.dconf` (the stock
+  `terminal` key is empty) and the autostart entry, both by full path; apps that ask for a terminal go through
+  `xdg-terminal-exec`, which reads the stowed `.config/xdg-terminals.list`. The AppImage gives its shells `TERMINFO`
+  inside its mount, which sudo strips, so `initAppImage.sh` copies `xterm-ghostty` to `/etc/terminfo`. If Ctrl+V
+  ever types a raw ^V after an update, that's the bundled-GTK bug that once kept this a deb (the PPA's
+  `ppa:mkasberg/ghostty-ubuntu` is the fallback).
 
 ## Removing software
 

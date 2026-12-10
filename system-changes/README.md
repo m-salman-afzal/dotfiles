@@ -14,7 +14,7 @@ written down and is a best guess. Undo steps are the `# undo` lines.
 | [bluetooth-audio.md](bluetooth-audio.md) | BlueZ |
 | [gnome-shell.md](gnome-shell.md) | dconf tweaks |
 | [gtk-flatpak.md](gtk-flatpak.md) | gtk.css, global flatpak overrides |
-| [apps.md](apps.md) | per-app hacks (wl-copy shim, Gradia screenshots, Zen mod, Claude Code) |
+| [apps.md](apps.md) | per-app hacks (wl-copy shim, Ghostty terminfo, Gradia screenshots, Zen mod, Claude Code) |
 
 - Only what is true now: no dates, no history (git has it). Log a change in its category file when you make it;
   when it is undone or overwritten, delete its entry. A new category gets a

@@ -1,3 +1,4 @@
 AppManager	gh-releases-zsync|kem-a|AppManager|latest|*anylinux*x86_64.AppImage.zsync
+Ghostty	gh-releases-zsync|pkgforge-dev|ghostty-appimage|latest|Ghostty-*x86_64.AppImage.zsync
 Helium	gh-releases-zsync|imputnet|helium-linux|latest|helium-*-x86_64.AppImage.zsync
 LM-Studio	https://lmstudio.ai/download/latest/linux/x64

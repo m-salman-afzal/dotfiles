@@ -4,7 +4,7 @@ terminal=@as []
 
 [custom-keybindings/custom0]
 binding='<Control><Alt>t'
-command='ghostty'
+command='/home/satop/Applications/Ghostty --gtk-single-instance=true'
 name='Ghostty'
 
 [custom-keybindings/custom1]

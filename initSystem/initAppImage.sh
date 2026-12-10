@@ -58,4 +58,9 @@ while IFS=$'\t' read -r name src; do
 	rm -f "$TMP/$name"
 done < "$DOT/appimage/apps.list"
 
+#* xterm-ghostty terminfo system-wide: the Ghostty AppImage hands it only to its own shells, via TERMINFO pointing
+#* inside its mount, which sudo strips; ncurses-term ships `ghostty` but not `xterm-ghostty`
+(cd "$TMP" && "$HOME/Applications/Ghostty" --appimage-extract share/terminfo/x/xterm-ghostty > /dev/null)
+sudo install -Dm644 "$TMP/squashfs-root/share/terminfo/x/xterm-ghostty" /etc/terminfo/x/xterm-ghostty
+
 echo "Done."
