@@ -403,6 +403,7 @@ border-radius=17
 dock-position=0
 edge-margin=8
 enable-blur-pill=false
+enable-blur-popup=false
 enable-shadow=false
 enable-transparency=false
 fallback-art-path='/home/satop/Pictures/me/Walima-20260519T133419Z-3-001/Walima/Hanan/HKP08603.JPG'
@@ -607,7 +608,7 @@ workspace-switching-states='DEFAULT'
 name=''
 
 [vertical-workspaces]
-aaa-loading-profile=false
+aaa-loading-profile=true
 activate-settings-window=2
 always-activate-selected-window=false
 animation-speed-factor=1
