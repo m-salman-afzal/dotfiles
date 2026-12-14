@@ -15,10 +15,10 @@ stick, backup) or straight from the old PC over SSH. It prints new keys with the
 accepts the auth key, then installs mise from its apt repo, then runs `mise bootstrap` from this repo, which clones it to `~/dotfiles`
 and applies `.config/mise/conf.d/`:
 
-- **packages.toml** (generated): every apt package, flatpak and snap on this machine; debs in `apt/blocked.list`
-  (stock apps that Flatpaks replace) are removed.
-- **apt.toml**: apt sources (myna PPA, mise, docker, VS Code), openlogi's GitHub-release .deb, the `blocked-debs` pin
-  that keeps blocked debs from coming back, vim as the system `editor`.
+- **packages.toml** (generated): the apt packages you installed (Ubuntu's own baseline, listed in
+  `apt/ignore.list`, is left out), every flatpak, and every snap except the runtimes snapd pulls in itself.
+- **apt.toml**: apt sources (myna PPA, mise, docker, VS Code), openlogi's GitHub-release .deb, the blocked debs
+  (stock apps that Flatpaks replace: removed, and pinned so they can't come back), vim as the system `editor`.
 - **flatpak.toml**: the flathub and ladybird remotes.
 - **system.toml**: `/etc/sysctl.d/99-inotify.conf` (file watchers hit `ENOSPC` on the defaults), the
   `/usr/local/bin/wl-copy` OSC 52 shim (stops the focus-steal blink on copy), the `input` group, zsh as the login shell

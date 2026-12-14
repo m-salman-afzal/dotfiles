@@ -1,85 +1,33 @@
 #* Generated daily by zsh/sync/mise.zsh from the installed packages: hand edits are overwritten.
 #* Hand-declared packages go in apt.toml.
 [bootstrap.packages]
-"apt:apparmor-utils" = "latest"
 "apt:build-essential" = "latest"
 "apt:cava" = "latest"
-"apt:code" = "latest"
-"apt:cryptsetup" = "latest"
-"apt:cryptsetup-initramfs" = "latest"
 "apt:curl" = "latest"
-"apt:dash" = "latest"
-"apt:dbus-broker" = "latest"
 "apt:dconf-cli" = "latest"
 "apt:ddcutil" = "latest"
-"apt:debian-archive-keyring" = "latest"
-"apt:diffutils" = "latest"
-"apt:docker-ce" = "latest"
 "apt:extrepo" = "latest"
-"apt:findutils" = "latest"
 "apt:flatpak" = "latest"
 "apt:gettext" = "latest"
 "apt:git" = "latest"
 "apt:gnome-shell-extensions" = "latest"
 "apt:gnome-software-plugin-flatpak" = "latest"
 "apt:gnome-tweaks" = "latest"
-"apt:grep" = "latest"
-"apt:gzip" = "latest"
-"apt:hostname" = "latest"
-"apt:language-pack-en" = "latest"
-"apt:language-pack-en-base" = "latest"
-"apt:language-pack-gnome-en" = "latest"
-"apt:language-pack-gnome-en-base" = "latest"
 "apt:libavcodec-extra" = "latest"
-"apt:libfuse2t64" = "latest"
 "apt:libinput-tools" = "latest"
-"apt:linux-generic" = "latest"
-"apt:linux-modules-nvidia-620-open-generic" = "latest"
 "apt:microsocks" = "latest"
 "apt:mise" = "latest"
-"apt:mutter" = "latest"
 "apt:myna-config" = "latest"
-"apt:ncurses-base" = "latest"
-"apt:ncurses-bin" = "latest"
-"apt:network-manager-openconnect" = "latest"
-"apt:nvidia-driver-620-open" = "latest"
 "apt:openlogi" = "latest"
-"apt:openssh-client-gssapi" = "latest"
 "apt:pkg-config" = "latest"
 "apt:ppa-purge" = "latest"
 "apt:resources" = "latest"
-"apt:shim-signed" = "latest"
 "apt:smem" = "latest"
-"apt:stow" = "latest"
-"apt:traceroute" = "latest"
-"apt:ubuntu-desktop" = "latest"
-"apt:ubuntu-minimal" = "latest"
 "apt:ubuntu-restricted-addons" = "latest"
-"apt:ubuntu-standard" = "latest"
 "apt:unzip" = "latest"
-"apt:wbritish" = "latest"
-"apt:webp" = "latest"
 "apt:whois" = "latest"
 "apt:wl-clipboard" = "latest"
 "apt:zip" = "latest"
-"apt:zsh" = "latest"
-"apt:zsh-common" = "latest"
-"apt:baobab" = { state = "absent" }
-"apt:dconf-editor" = { state = "absent" }
-"apt:firefox" = { state = "absent" }
-"apt:gnome-calculator" = { state = "absent" }
-"apt:gnome-calendar" = { state = "absent" }
-"apt:gnome-characters" = { state = "absent" }
-"apt:gnome-clocks" = { state = "absent" }
-"apt:gnome-font-viewer" = { state = "absent" }
-"apt:gnome-logs" = { state = "absent" }
-"apt:gnome-shell-extension-manager" = { state = "absent" }
-"apt:gnome-snapshot" = { state = "absent" }
-"apt:gnome-text-editor" = { state = "absent" }
-"apt:loupe" = { state = "absent" }
-"apt:papers" = { state = "absent" }
-"apt:seahorse" = { state = "absent" }
-"apt:showtime" = { state = "absent" }
 "flatpak:app.zen_browser.zen" = "latest"
 "flatpak:be.alexandervanhee.gradia" = "latest"
 "flatpak:com.discordapp.Discord" = "latest"
@@ -117,10 +65,13 @@
 "flatpak:org.videolan.VLC" = "latest"
 "flatpak:page.codeberg.libre_menu_editor.LibreMenuEditor" = "latest"
 "flatpak:us.zoom.Zoom" = "latest"
+"snap:desktop-security-center" = "latest"
+"snap:firmware-updater" = "latest"
 "snap:gnome-core26" = "latest"
 "snap:hwctl" = "latest"
-"snap:kf6-core24" = "latest"
-"snap:lxqt-support-core24" = "latest"
 "snap:mesa-2604" = "latest"
 "snap:myna" = { channel = "latest/edge" }
 "snap:myna-parakeet" = { channel = "latest/edge" }
+"snap:prompting-client" = "latest"
+"snap:snap-store" = "latest"
+"snap:snapd-desktop-integration" = "latest"

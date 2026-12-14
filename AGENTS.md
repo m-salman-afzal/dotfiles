@@ -33,34 +33,38 @@ dates or history; undoing or losing a change deletes its entry. Don't record suc
 (`dotfiles.toml`'s post-dotfiles hook sets `core.hooksPath`; on a clone made another way run `git config core.hooksPath .githooks`). So:
 uncommitted changes always end up in the next sync prompt — don't leave experiments in the repo.
 
-Each kind below is refreshed by its own `zsh/sync/<kind>.zsh` (gnome, appimage, apt, mise), which 80 sources
+Each kind below is refreshed by its own `zsh/sync/<kind>.zsh` (gnome, appimage, mise), which 80 sources
 inside its function between the daily gate and the commit prompt — so they share its scope (`local`, extendedglob), and
 `.zshrc`'s `zsh/*.zsh` glob never loads them on their own. A new tracked kind = a new file there.
 
 | Generated (hand-edits are overwritten daily) | Source | Hand-maintained input |
 |---|---|---|
-| `apt/packages.list` | `apt-mark showmanual` − ignore list | `apt/ignore.list` |
 | `appimage/apps.list` | AppManager's `installations.json`: `name<TAB>source` per app | — |
 | `appimage/custom.json` | AppManager's `custom.json`, entries sorted by name | — |
 | `gnome/extensions.list` | `ls ~/.local/share/gnome-shell/extensions` | — |
 | `gnome/extensions.dconf` | `dconf dump /org/gnome/shell/extensions/`, private keys stripped by an awk filter | — |
 | `gnome/{input-sources,media-keys,wm-keybindings,shell-keybindings}.dconf` | `dconf dump` | — |
-| `.config/mise/conf.d/packages.toml` | `apt-mark showmanual` (all of it) − blocked list → absent entries, flatpaks, snaps | `apt/blocked.list`, `snap/ignore.list` |
+| `.config/mise/conf.d/packages.toml` | `apt-mark showmanual` − ignore list − `apt.toml`'s blocked debs, flatpaks, snaps | `apt/ignore.list` |
 
 - All lists are `LC_ALL=C` sorted; `comm` breaks otherwise. Keep hand-edited lists sorted the same way.
-- `packages.toml` is what `mise bootstrap` installs: every manual deb, because `mise bootstrap packages prune --manager
-  apt` removes any undeclared one. `apt/packages.list` is the short view of the debs chosen on purpose (the Ubuntu
-  baseline in `apt/ignore.list` left out); `apt/markAuto.sh` keeps those. To drop a snap from `packages.toml`, or an
-  apt package from `packages.list`, add it to the ignore list — deleting the line is undone by the next sync. A package that is really a dependency is better `sudo apt-mark auto <pkg>`: it leaves both lists and
-  becomes autoremovable. `apt/markAuto.sh` does that in bulk and never uninstalls anything.
-- `apt/blocked.list` (hand, sorted): debs a Flatpak replaces. `packages.toml` declares them absent and
-  `apt.toml` pins them to -1. Only Recommends belong there — pinning a hard Depends blocks
-  `ubuntu-desktop`. Check: `apt-cache rdepends --installed --no-recommends --no-suggests <pkg>`.
+- `packages.toml` is what `mise bootstrap` installs: the debs chosen on purpose, never this
+  install's baseline in `apt/ignore.list` (kernel/hardware/encryption metas, `ubuntu-desktop` vs `-minimal`), which
+  differs per machine. A deb from `ignore.list` that a new machine needs goes in `apt.toml`. So never run
+  `mise bootstrap packages prune --manager apt`: it would uninstall the baseline. `apt/markAuto.sh` keeps
+  its debs manual. To drop an apt package from `packages.toml`, add
+  it to `apt/ignore.list` — deleting the line is undone by the next sync. A package that is really a dependency is better
+  `sudo apt-mark auto <pkg>`: it leaves both files and becomes autoremovable. `apt/markAuto.sh` does that in bulk and never uninstalls anything.
+- Blocked debs (a Flatpak replaces them) are `{ state = "absent" }` entries in `apt.toml`; the
+  `/etc/apt/preferences.d/blocked-debs` pin reads them back from that file (Tera `exec`), so the list lives once. Only
+  Recommends belong there — pinning a hard Depends blocks `ubuntu-desktop`. Check:
+  `apt-cache rdepends --installed --no-recommends --no-suggests <pkg>`.
 - `extensions.dconf` holds every key under `/org/gnome/shell/extensions/`, including uninstalled extensions'. To drop
   one: `dconf reset -f /org/gnome/shell/extensions/<dir>/`. A new extension that stores private data (devices, window
   titles, history) needs a line in the awk filter in `zsh/sync/gnome.zsh`.
-- snapd records no install reason, so `snap/ignore.list` (Canonical preinstalls, content snaps) can't be derived;
-  deriving it from `seed.yaml`/`snap connections` was tried and misclassifies a third of the list.
+- snaps: every installed one except bases, snapd and default-providers (content snaps like `gnome-46-2404`, which
+  snapd installs with the snap that names them). snapd records no install reason, so Canonical's preinstalled apps
+  (`snap-store`, `firmware-updater`, …) are declared too: a no-op on a fresh Ubuntu, where they already are. A runtime
+  no snap uses any more (left after its app was removed) shows up here: `sudo snap remove` it.
 
 ## Shell
 
@@ -100,7 +104,7 @@ Everything else is one file per area, all hand-written except `packages.toml` (t
 
 | File | Declares |
 |---|---|
-| `apt.toml` | apt sources, debs outside `packages.toml` (vim, jq), the blocked-debs pin, openlogi .deb, editor alternative |
+| `apt.toml` | apt sources, debs outside `packages.toml` (vim, jq, zsh, docker-ce, code), blocked debs + their pin, openlogi .deb, editor alternative |
 | `flatpak.toml` | flatpak remotes |
 | `system.toml` | `/etc/sysctl.d/99-inotify.conf`, the wl-copy shim, the `input` group, login shell, zsh completions |
 | `trim.toml` | stock services off, kdump purge, apport off, GNOME Software's search provider off |
@@ -115,7 +119,6 @@ Everything else is one file per area, all hand-written except `packages.toml` (t
   runs `mise bootstrap --only packages` again. A new flatpak remote goes in `flatpak.toml`.
 - Declared apt sources are `mise-<name>.sources`; `apt.toml` removes the per-vendor files first, since two
   files for one repo with different `Signed-By` break `apt update`. A new third-party deb needs its source there.
-- `mise bootstrap packages prune --manager apt` removes every manual deb not in `packages.toml`: `--dry-run` first.
 - `/etc` files can't be links: they are `[bootstrap.files]` (`/etc/sysctl.d/99-inotify.conf` in `system.toml`,
   the blocked-debs pin in `apt.toml`). Not dpkg-owned; don't "clean them up".
 - `/usr/local/bin/wl-copy` is a root-owned copy of `usr-local-bin/wl-copy`. Inside Ghostty and VS Code terminals it

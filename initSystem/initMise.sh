@@ -8,7 +8,10 @@ set -euo pipefail
 auth=~/.ssh/id_ed25519 sign=~/.ssh/gitCommitSigningKey
 mkdir -p ~/.ssh && chmod 700 ~/.ssh
 if [[ ! -f $auth || ! -f $sign ]]; then
-	echo "SSH keys: [n]ew for this PC, [f]rom a folder (USB stick, backup), [c]opy from another PC over SSH"
+	echo "SSH keys:"
+	echo "  [n] new keys for this PC"
+	echo "  [f] copy from a folder (USB stick, backup)"
+	echo "  [c] copy from another PC over SSH"
 	read -rp "Choice [n]: " how < /dev/tty
 	#* both copies take the whole ~/.ssh (other keys, config, known_hosts) and never overwrite a file already here.
 	#* tar, not cp: uutils cp -Rn skips subfolders
@@ -63,9 +66,10 @@ sudo extrepo enable mise
 sudo apt update && sudo apt install -y mise
 
 #* 4. clone to ~/dotfiles, link ~/.config/mise to its .config/mise, apply everything declared there
-mise bootstrap --from git@github.com:m-salman-afzal/dotfiles.git --from-dir ~/dotfiles --config-dir .config/mise
+#* --yes: config.toml's `yes = true` isn't on this machine until the clone
+mise bootstrap --yes --from git@github.com:m-salman-afzal/dotfiles.git --from-dir ~/dotfiles --config-dir .config/mise
 
 #* 5. flatpak arrived in step 4's apt pass, after mise had skipped the flatpak entries for lack of it
-mise bootstrap --only packages
+mise bootstrap --yes --only packages
 
 echo "Done. Log out/in to land in zsh and load the GNOME extensions; reboot for the inotify limits and kdump RAM."

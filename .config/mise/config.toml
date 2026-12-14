@@ -37,6 +37,8 @@ fzf = "latest"
 [settings]
 #* installs only on `mise install`/`mise up`/`mise bootstrap`: a fuzzy pin must not download through `mise exec` or a shim
 auto_install = false
+#* answer yes to every prompt (bootstrap, prune, trust)
+yes = true
 idiomatic_version_file_enable_tools = ["node", "pnpm"]
 activate_shims = true
 minimum_release_age_excludes = [

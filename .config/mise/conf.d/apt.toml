@@ -1,4 +1,4 @@
-#* apt: third-party sources, debs outside packages.toml, the blocked-debs pin, vim as the system editor.
+#* apt: third-party sources, debs outside packages.toml, blocked debs, vim as the system editor.
 #* The generated package list is packages.toml (zsh/sync/mise.zsh).
 
 #* Third-party apt sources. mise writes each as /etc/apt/sources.list.d/mise-<name>.sources with the key inline.
@@ -44,20 +44,43 @@ phase = "pre-packages"
 state = "absent"
 phase = "pre-packages"
 
-#* Not in packages.toml: vim is an auto dep here, jq a dep that initAppImage.sh/initGnomeExtension.sh need
+#* Not in packages.toml: vim is an auto dep here, jq a dep that initAppImage.sh/initGnomeExtension.sh need, zsh the
+#* login shell; docker and VS Code come from the sources above. zsh, docker-ce and code are in apt/ignore.list.
 [bootstrap.packages]
 "apt:vim" = "latest"
 "apt:jq" = "latest"
+"apt:zsh" = "latest"
+"apt:docker-ce" = "latest"
+"apt:code" = "latest"
+#* Blocked: debs a Flatpak replaces, mostly ubuntu-desktop Recommends a fresh install ships. Removed here and pinned
+#* to -1 below. Recommends only: pinning a hard Depends blocks ubuntu-desktop
+#* (check: apt-cache rdepends --installed --no-recommends --no-suggests <pkg>).
+"apt:baobab" = { state = "absent" }
+"apt:dconf-editor" = { state = "absent" }
+"apt:firefox" = { state = "absent" }
+"apt:gnome-calculator" = { state = "absent" }
+"apt:gnome-calendar" = { state = "absent" }
+"apt:gnome-characters" = { state = "absent" }
+"apt:gnome-clocks" = { state = "absent" }
+"apt:gnome-font-viewer" = { state = "absent" }
+"apt:gnome-logs" = { state = "absent" }
+"apt:gnome-shell-extension-manager" = { state = "absent" }
+"apt:gnome-snapshot" = { state = "absent" }
+"apt:gnome-text-editor" = { state = "absent" }
+"apt:loupe" = { state = "absent" }
+"apt:papers" = { state = "absent" }
+"apt:seahorse" = { state = "absent" }
+"apt:showtime" = { state = "absent" }
 
-#* debs a Flatpak replaces (apt/blocked.list; packages.toml removes them): pinned to -1 so a release upgrade or a
-#* stray `apt install` can't bring them back. Recommends only: pinning a hard Depends blocks ubuntu-desktop.
+#* the blocked debs above, read back from this file, pinned to -1 so a release upgrade or a stray `apt install` can't
+#* bring them back
 [bootstrap.files."/etc/apt/preferences.d/blocked-debs"]
 owner = "root"
 group = "root"
 mode = "0644"
 template = true
 content = '''
-Package: {{ read_file(path=env.HOME ~ "/dotfiles/apt/blocked.list") | trim | regex_replace(pattern="[[:space:]]+", rep=" ") }}
+Package: {{ exec(command=`awk -F'"' '/^"apt:.*= { state = "absent" }/ { sub("apt:", "", $2); printf "%s ", $2 }' "$HOME/dotfiles/.config/mise/conf.d/apt.toml"`) | trim }}
 Pin: release a=*
 Pin-Priority: -1
 '''
