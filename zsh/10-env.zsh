@@ -5,7 +5,7 @@ export PATH="/var/lib/flatpak/exports/bin:$PATH"
 #* `mise activate`, which then puts the real install dirs ahead of these.
 eval "$(mise activate zsh --shims)"
 
-#* Editor — sudo drops these, so visudo/sudoedit rely on the `editor` alternative instead (set in initApt.sh)
+#* Editor — sudo drops these, so visudo/sudoedit rely on the `editor` alternative instead (set by .config/mise/conf.d/apt.toml)
 export EDITOR='nvim'
 export VISUAL='nvim'
 
@@ -24,6 +24,6 @@ export NODE_COMPILE_CACHE="$HOME/.cache/node"
 #* LM Studio CLI
 export PATH="$PATH:/home/satop/.lmstudio/bin"
 
-#* Hand-generated zsh completions (_mise, written by initSystem/initApt.sh) — must stay ahead of the compinit
+#* Hand-generated zsh completions (_mise, _gh: written by .config/mise/conf.d/system.toml) — must stay ahead of the compinit
 #* in zsh/20-plugins.zsh.
 if [[ ":$FPATH:" != *":$HOME/.zsh/completions:"* ]]; then export FPATH="$HOME/.zsh/completions:$FPATH"; fi

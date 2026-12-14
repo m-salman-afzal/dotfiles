@@ -28,7 +28,7 @@ rm -f "$demote"
 
 #* safety net: re-promote anything the demotion made removable
 for _ in 1 2 3; do
-	mapfile -t doomed < <(apt-get autoremove --simulate 2> /dev/null | awk '/^Remv/ {print $2}')
+	mapfile -t doomed < <(apt autoremove --simulate 2> /dev/null | awk '/^Remv/ {print $2}')
 	((${#doomed[@]})) || break
 	echo "re-promoting ${#doomed[@]} packages autoremove would take: ${doomed[*]}"
 	sudo apt-mark manual "${doomed[@]}" > /dev/null

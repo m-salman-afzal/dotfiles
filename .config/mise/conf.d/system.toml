@@ -1,0 +1,34 @@
+#* /etc files, the wl-copy shim, the account, zsh as login shell + its completions.
+
+#* inotify limits: the defaults run out under VS Code / bundlers / file watchers ("ENOSPC: System limit for number of
+#* file watchers reached"). Read at boot; `sudo sysctl --system` applies it sooner.
+[bootstrap.files."/etc/sysctl.d/99-inotify.conf"]
+owner = "root"
+group = "root"
+mode = "0644"
+content = """
+fs.inotify.max_user_watches=524288
+fs.inotify.max_user_instances=1024
+"""
+
+#* wl-copy shim: GNOME has no clipboard data-control protocol, so the real wl-copy steals focus and the terminal
+#* blinks on every copy. Copies made inside Ghostty or VS Code terminals go out as OSC 52, the rest to
+#* /usr/bin/wl-copy. Root-owned copy, not a link: /usr/local/bin is on root's PATH too.
+[bootstrap.files."/usr/local/bin/wl-copy"]
+source = "~/dotfiles/usr-local-bin/wl-copy"
+owner = "root"
+group = "root"
+mode = "0755"
+
+#* openlogi-agent reads the mouse's evdev node; at login it can run before its udev uaccess ACL lands
+[bootstrap.users.satop]
+group = "satop"
+groups = ["input"]
+
+[bootstrap.user]
+login_shell = "zsh"
+
+#* generated, so not linked: ~/.zsh/completions is on FPATH (zsh/10-env.zsh) before 20-plugins.zsh's compinit
+[bootstrap.hooks.post-tools]
+description = "zsh completions for mise and gh"
+run = "mkdir -p ~/.zsh/completions && mise completion zsh > ~/.zsh/completions/_mise && mise exec -- gh completion -s zsh > ~/.zsh/completions/_gh"

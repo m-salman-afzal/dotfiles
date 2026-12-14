@@ -1,6 +1,6 @@
 # Services
 
-**Stock services off** · bootstrap `initTrim.sh`
+**Stock services off** · bootstrap `trim.toml`
 
 Why: nothing on this laptop uses them, and they cost RAM and boot time. apport's autoreport unpacks core dumps into
 the tmpfs `/tmp` and has OOM-killed the desktop. docker at boot costs 0.8 s and 240 MB; the socket starts it on first

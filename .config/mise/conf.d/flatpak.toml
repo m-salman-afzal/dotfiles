@@ -1,0 +1,10 @@
+#* flatpak remotes. The apps themselves are in packages.toml.
+
+#* flatpak entries need their remotes, and mise adds none. On a fresh machine flatpak itself arrives in this run's
+#* apt step, after mise has already skipped the flatpak entries, so initMise.sh runs the packages step twice.
+[bootstrap.hooks.post-packages]
+description = "flatpak remotes"
+run = [
+  "flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo",
+  "flatpak remote-add --system --if-not-exists ladybird https://flatpak.ladybird.org/ladybird.flatpakrepo",
+]

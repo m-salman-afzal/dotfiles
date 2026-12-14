@@ -20,7 +20,8 @@ written down and is a best guess. Undo steps are the `# undo` lines.
   when it is undone or overwritten, delete its entry. A new category gets a
   new file and a row above.
 - Status tags:
-  - `bootstrap`: an `initSystem/` script recreates it.
+  - `bootstrap`: `mise bootstrap` recreates it from `.config/mise/conf.d/` (or an `initSystem/` script
+    it runs); undoing one means removing it there too, or the next `mise bootstrap` puts it back.
   - `manual`: a fresh install loses it.
-- Not listed: apps that were simply installed and work as expected (the generated lists and `initSystem/` cover
-  those), extension dconf and keybindings, stowed files, and settings changed through an app's own UI.
+- Not listed: apps that were simply installed and work as expected (`packages.toml` and the other generated lists cover
+  those), extension dconf and keybindings, linked dotfiles, and settings changed through an app's own UI.

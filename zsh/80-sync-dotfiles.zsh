@@ -7,7 +7,7 @@
   #  pushes only on go-ahead. Silent when nothing changed. Stamp file = last run.
   [[ -t 0 && (! -e $HOME/.cache/dotfiles-last-sync || -n $HOME/.cache/dotfiles-last-sync(#qNm+0)) ]] || return 0
 
-  #* refresh the generated lists/dumps, one file per kind (gnome, flatpak, appimage, snap, apt).
+  #* refresh the generated lists/dumps, one file per kind (gnome, appimage, apt, mise).
   #  sourced, not run: they share this function's scope (locals, extendedglob). Not matched by .zshrc's zsh/*.zsh
   local f
   for f in $HOME/dotfiles/zsh/sync/*.zsh; do

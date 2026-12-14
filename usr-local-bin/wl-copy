@@ -1,5 +1,5 @@
 #!/bin/sh
-#* wl-copy shim, installed to /usr/local/bin (ahead of /usr/bin) by initSystem/initApt.sh.
+#* wl-copy shim, installed to /usr/local/bin (ahead of /usr/bin) by `mise bootstrap` (.config/mise/conf.d/system.toml).
 #* GNOME's compositor has no data-control protocol, so the real wl-copy maps a hidden window and steals keyboard
 #* focus to set the clipboard: the terminal blinks inactive→active on every copy (Claude Code, turbo, nvim, `| wl-copy`).
 #* Inside Ghostty, VS Code's terminal or tmux, hand the text to the terminal as OSC 52 instead; the terminal sets the clipboard

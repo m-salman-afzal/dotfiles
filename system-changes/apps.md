@@ -1,6 +1,6 @@
 # Apps
 
-**wl-copy shim: OSC 52 in Ghostty, VS Code and tmux terminals** · bootstrap `initApt.sh`
+**wl-copy shim: OSC 52 in Ghostty, VS Code and tmux terminals** · bootstrap `system.toml`
 
 Why: GNOME has no data-control protocol, so the real wl-copy grabs focus to set the clipboard, and the window blinks
 on every copy from Claude Code, turbo or nvim. Claude Code starts it detached (no controlling tty), so the shim

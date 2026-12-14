@@ -1,0 +1,78 @@
+#* apt: third-party sources, debs outside packages.toml, the blocked-debs pin, vim as the system editor.
+#* The generated package list is packages.toml (zsh/sync/mise.zsh).
+
+#* Third-party apt sources. mise writes each as /etc/apt/sources.list.d/mise-<name>.sources with the key inline.
+[bootstrap.apt.sources]
+myna = { ppa = "canonical-desktop-team/myna" } #* myna-config (Myna dictation's settings app + HUD)
+
+[bootstrap.apt.sources.mise]
+uris = "https://mise.jdx.dev/deb"
+suites = "stable"
+architectures = "amd64"
+key = "https://mise.jdx.dev/gpg-key.pub"
+fingerprint = "24853EC9F655CE80B48E6C3A8B81C9D17413A06D"
+
+[bootstrap.apt.sources.docker]
+uris = "https://download.docker.com/linux/ubuntu"
+components = "stable"
+key = "https://download.docker.com/linux/ubuntu/gpg"
+fingerprint = "9DC858229FC7DD38854AE2D88D81803C0EBFCD88"
+
+#* VS Code's postinst doesn't write its own vscode.sources while another file names this repo
+[bootstrap.apt.sources.vscode]
+uris = "https://packages.microsoft.com/repos/code"
+suites = "stable"
+architectures = "amd64"
+key = "https://packages.microsoft.com/keys/microsoft.asc"
+fingerprint = "BC528686B50D79E339D3721CEB3E94ADBE1229CF"
+
+#* The same repos as extrepo, add-apt-repository, docker's docs and VS Code wrote them. Two files for one repo with
+#* different Signed-By keys break `apt update`, so these go before mise writes its own (pre-packages runs first).
+[bootstrap.files."/etc/apt/sources.list.d/extrepo_mise.sources"]
+state = "absent"
+phase = "pre-packages"
+
+[bootstrap.files."/etc/apt/sources.list.d/canonical-desktop-team-ubuntu-myna-stonking.sources"]
+state = "absent"
+phase = "pre-packages"
+
+[bootstrap.files."/etc/apt/sources.list.d/docker.sources"]
+state = "absent"
+phase = "pre-packages"
+
+[bootstrap.files."/etc/apt/sources.list.d/vscode.sources"]
+state = "absent"
+phase = "pre-packages"
+
+#* Not in packages.toml: vim is an auto dep here, jq a dep that initAppImage.sh/initGnomeExtension.sh need
+[bootstrap.packages]
+"apt:vim" = "latest"
+"apt:jq" = "latest"
+
+#* debs a Flatpak replaces (apt/blocked.list; packages.toml removes them): pinned to -1 so a release upgrade or a
+#* stray `apt install` can't bring them back. Recommends only: pinning a hard Depends blocks ubuntu-desktop.
+[bootstrap.files."/etc/apt/preferences.d/blocked-debs"]
+owner = "root"
+group = "root"
+mode = "0644"
+template = true
+content = '''
+Package: {{ read_file(path=env.HOME ~ "/dotfiles/apt/blocked.list") | trim | regex_replace(pattern="[[:space:]]+", rep=" ") }}
+Pin: release a=*
+Pin-Priority: -1
+'''
+
+[bootstrap.hooks.pre-packages]
+description = "openlogi from its GitHub release .deb (no apt repo, so apt never upgrades it)"
+run = '''
+if ! dpkg -s openlogi >/dev/null 2>&1; then
+  url=$(curl -fsSL https://api.github.com/repos/AprilNEA/OpenLogi/releases/latest | grep -oE 'https://[^"]+linux-amd64\.deb' | head -1)
+  curl -fsSL "$url" -o /tmp/openlogi.deb
+  sudo apt install -y /tmp/openlogi.deb
+  rm -f /tmp/openlogi.deb
+fi
+'''
+
+[bootstrap.hooks.post-packages]
+description = "vim as the system editor"
+run = '[ "$(readlink -f /etc/alternatives/editor)" = /usr/bin/vim.basic ] || sudo update-alternatives --set editor /usr/bin/vim.basic'

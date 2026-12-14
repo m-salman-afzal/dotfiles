@@ -1,0 +1,27 @@
+#* Symlinks from $HOME into ~/dotfiles, and the repo's git hooks.
+
+[settings]
+dotfiles.root = "~/dotfiles"
+#* links as ../dotfiles/…, not absolute paths
+dotfiles.relative_symlinks = true
+
+#* Symlinks into ~/dotfiles: a new file to link goes here. ~/.config/mise itself is linked by
+#* `mise bootstrap --config-dir`. Never ~/.config/gtk-{3,4}.0: ChromaLeon and AppManager rewrite gtk.css themselves.
+[dotfiles]
+"~/.zshrc" = {}
+"~/.gitconfig" = {}
+"~/.icons" = {}
+"~/.poshthemes" = {}
+"~/.vscode/settings.json" = {}
+"~/.config/autostart" = {} #* one link for the folder, so login entries apps write themselves land in the repo
+"~/.config/ghostty" = {}
+"~/.config/git/vyro-vpn.gitconfig" = {}
+"~/.config/nvim" = {}
+"~/.config/systemd/user/gvfs-goa-volume-monitor.service" = {}
+"~/.config/xdg-desktop-portal" = {}
+"~/.config/xdg-terminals.list" = {}
+"~/.local/share/dbus-1/services" = { mode = "symlink-each" }
+
+[bootstrap.hooks.post-dotfiles]
+description = "git hooks for ~/dotfiles (pre-push touches the daily-sync stamp, pre-commit runs betterleaks)"
+run = "git -C ~/dotfiles config core.hooksPath .githooks"

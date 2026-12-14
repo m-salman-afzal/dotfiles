@@ -34,10 +34,6 @@ zle_highlight=(region:none)
 zinit ice depth=1
 zinit light jeffreytse/zsh-vi-mode
 
-#* fzf binary from github releases (no sudo needed)
-zinit ice from"gh-r" as"program"
-zinit light junegunn/fzf
-
 #* fzf keybindings baked into the binary: ctrl+r history, ctrl+t files, alt+c cd
 source <(fzf --zsh)
 

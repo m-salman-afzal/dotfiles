@@ -1,0 +1,45 @@
+#* Stock Ubuntu pieces a laptop doesn't need, turned off. Measured on the Victus, 2026-09-20.
+
+#* Services: apport/whoopsie crash reporting
+#* (never prevents a crash; autoreport sat failed 30 s at boot, whoopsie held 100 MB, the retracer has OOM-stormed the
+#* desktop), no WWAN modem, no printer (`cups.socket` + `cups-browsed` back for one), Canonical's login-banner news
+#* and Ubuntu Pro nags, docker at boot (0.8 s boot, 240 MB idle; docker.socket starts it on first use).
+[bootstrap.services]
+"apport-autoreport.timer" = { state = "stopped", enabled = false }
+"apport-autoreport.path" = { state = "stopped", enabled = false }
+"apport-forward.socket" = { state = "stopped", enabled = false }
+"whoopsie.service" = { state = "stopped", enabled = false, masked = true }
+"whoopsie.path" = { state = "stopped", enabled = false, masked = true }
+"ModemManager.service" = { state = "stopped", enabled = false }
+"cups.service" = { state = "stopped", enabled = false }
+"cups.socket" = { state = "stopped", enabled = false }
+"cups.path" = { state = "stopped", enabled = false }
+"cups-browsed.service" = { state = "stopped", enabled = false }
+"motd-news.timer" = { state = "stopped", enabled = false }
+"ua-timer.timer" = { state = "stopped", enabled = false }
+"docker.service" = { state = "unchanged", enabled = false }
+"docker.socket" = { state = "unchanged", enabled = true }
+
+[bootstrap.hooks.post-packages]
+description = "kdump purged, apport off"
+run = [
+  #* kdump reserves 512 MB (crashkernel=) for a panic dump nobody reads; purging drops its grub.d snippet
+  'if dpkg -s kdump-tools >/dev/null 2>&1; then sudo apt purge -y kdump-tools && sudo apt autoremove --purge -y && sudo update-grub; fi',
+  "if grep -q '^enabled=1' /etc/default/apport; then sudo sed -i 's/^enabled=1/enabled=0/' /etc/default/apport; fi",
+]
+
+[bootstrap.hooks.final]
+description = "GNOME Software's search provider off"
+run = [
+  #* its overview search provider D-Bus-activates the whole daemon (~270 MB + packagekitd) on every search
+  '''
+if command -v gnome-software >/dev/null; then
+  cur=$(gsettings get org.gnome.desktop.search-providers disabled)
+  case $cur in
+    *org.gnome.Software.desktop*) ;;
+    '@as []') gsettings set org.gnome.desktop.search-providers disabled "['org.gnome.Software.desktop']" ;;
+    *) gsettings set org.gnome.desktop.search-providers disabled "${cur%]}, 'org.gnome.Software.desktop']" ;;
+  esac
+fi
+''',
+]

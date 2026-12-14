@@ -137,7 +137,7 @@ user_pref("network.proxy.autoconfig_url", "file:///home/satop/.var/app/app.zen_b
 // undo: set the dialog back to "Use system proxy settings", restart Zen
 ```
 
-**7. git through the proxy only for `Vyro-ai` repos (stowed). HTTPS remotes match by URL prefix; SSH remotes are
+**7. git through the proxy only for `Vyro-ai` repos (linked from dotfiles). HTTPS remotes match by URL prefix; SSH remotes are
 rewritten to the `github-vyro` host from step 8**
 
 ```ini
@@ -154,7 +154,7 @@ rewritten to the `github-vyro` host from step 8**
 
 ```sh
 git config --get-urlmatch http.proxy https://github.com/Vyro-ai/x   # check: prints the proxy; other orgs print nothing
-# undo: rm ~/dotfiles/.config/git/vyro-vpn.gitconfig, delete the [include] lines, stow -d ~/dotfiles -t ~ .
+# undo: rm ~/dotfiles/.config/git/vyro-vpn.gitconfig ~/.config/git/vyro-vpn.gitconfig, delete the [include] lines and its [dotfiles] line in .config/mise/conf.d/dotfiles.toml
 ```
 
 **8. SSH host alias through the proxy (`~/.ssh/config`, not in this repo)**
