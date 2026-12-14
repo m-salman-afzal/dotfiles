@@ -26,8 +26,9 @@ architectures = "amd64"
 key = "https://packages.microsoft.com/keys/microsoft.asc"
 fingerprint = "BC528686B50D79E339D3721CEB3E94ADBE1229CF"
 
-#* The same repos as extrepo, add-apt-repository, docker's docs and VS Code wrote them. Two files for one repo with
-#* different Signed-By keys break `apt update`, so these go before mise writes its own (pre-packages runs first).
+#* What extrepo (initMise.sh), add-apt-repository, docker's install docs and VS Code's postinst write for the same repos.
+#* Two files for one repo with different Signed-By keys break `apt update`, so these go at pre-packages, before mise
+#* writes its own.
 [bootstrap.files."/etc/apt/sources.list.d/extrepo_mise.sources"]
 state = "absent"
 phase = "pre-packages"

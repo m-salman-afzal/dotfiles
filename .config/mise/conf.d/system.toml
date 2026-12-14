@@ -28,7 +28,6 @@ groups = ["input"]
 [bootstrap.user]
 login_shell = "zsh"
 
-#* generated, so not linked: ~/.zsh/completions is on FPATH (zsh/10-env.zsh) before 20-plugins.zsh's compinit
 [bootstrap.hooks.post-tools]
-description = "zsh completions for mise and gh"
+description = "zsh completions for mise and gh, generated into ~/.zsh/completions (on FPATH in zsh/10-env.zsh, before 20-plugins.zsh's compinit)"
 run = "mkdir -p ~/.zsh/completions && mise completion zsh > ~/.zsh/completions/_mise && mise exec -- gh completion -s zsh > ~/.zsh/completions/_gh"

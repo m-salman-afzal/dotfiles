@@ -12,6 +12,9 @@ stock setup didn't work. Not plain app installs that work as expected, and not s
 + a row there). Any change you make or find gets an entry in its category file in the same turn: one bold line (what ·
 status), a `Why:` line, then a code block with the exact commands/config and `# undo` lines. Present state only, no
 dates or history; undoing or losing a change deletes its entry. Don't record such changes anywhere else.
+The exception is what `.config/mise/conf.d/` sets up: it is recorded only there, the why in the hook's `description`
+(printed by `mise bootstrap`), or in a `#*` comment for files, services, sources, packages and users, which take no
+`description` (mise warns "unknown field" and ignores it). Current state only, never what it replaced.
 
 ## Links
 

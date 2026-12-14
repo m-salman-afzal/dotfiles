@@ -36,5 +36,6 @@ Preview a run on an existing machine with `mise bootstrap --dry-run` or `mise bo
 The lists and settings dumps are refreshed automatically by the daily sync in `zsh/80-sync-dotfiles.zsh` (one refresher per kind in `zsh/sync/`), so they always reflect
 the current machine.
 
-Everything changed on the machine outside those lists (`/etc` edits, disabled services, flatpak overrides, patched
-extensions, …) is recorded, with undo steps, in `system-changes/` (one file per category).
+What `mise bootstrap` changes on the machine (`/etc` files, disabled services, …) is explained next to its entry in
+`.config/mise/conf.d/`. Everything else changed by hand (flatpak overrides, GRUB, the VPN, …) is recorded, with undo
+steps, in `system-changes/` (one file per category).

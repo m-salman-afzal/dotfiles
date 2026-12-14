@@ -1,30 +1,5 @@
 # Apps
 
-**wl-copy shim: OSC 52 in Ghostty, VS Code and tmux terminals** · bootstrap `system.toml`
-
-Why: GNOME has no data-control protocol, so the real wl-copy grabs focus to set the clipboard, and the window blinks
-on every copy from Claude Code, turbo or nvim. Claude Code starts it detached (no controlling tty), so the shim
-writes to the parent's pts; tmux only when `set-clipboard on` (Aggregor's tmux.conf). It skips the clipboard
-write when Claude Code calls it: Claude Code sends its own OSC 52, and Mutter 51.0 silently drops a second write from the
-same keypress, which leaves Ghostty pasting stale text (fixed upstream in Mutter 51.1).
-
-```sh
-sudo install -m 755 ~/dotfiles/usr-local-bin/wl-copy /usr/local/bin/wl-copy
-```
-
-**Ghostty AppImage: xterm-ghostty terminfo in /etc/terminfo** · bootstrap `initAppImage.sh`
-
-Why: the AppImage hands `xterm-ghostty` only to its own shells, through `TERMINFO` pointing inside its FUSE mount,
-and sudo strips `TERMINFO`; Ubuntu's ncurses-term ships `ghostty` but not `xterm-ghostty`. Without this copy,
-`sudo nano`/`sudo less` inside Ghostty fail with "unknown terminal type".
-
-```sh
-cd "$(mktemp -d)" && ~/Applications/Ghostty --appimage-extract share/terminfo/x/xterm-ghostty > /dev/null
-sudo install -Dm644 squashfs-root/share/terminfo/x/xterm-ghostty /etc/terminfo/x/xterm-ghostty
-# undo
-sudo rm /etc/terminfo/x/xterm-ghostty && sudo rmdir /etc/terminfo/x
-```
-
 **Screenshots: Gradia on F8 instead of Flameshot** · bootstrap `initGnomeExtension.sh` (`gnome/media-keys.dconf`)
 
 Why: on GNOME Wayland, apps that capture without GNOME's screenshot UI (Flameshot as Flatpak, deb or snap) go through

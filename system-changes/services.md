@@ -1,23 +1,5 @@
 # Services
 
-**Stock services off** · bootstrap `trim.toml`
-
-Why: nothing on this laptop uses them, and they cost RAM and boot time. apport's autoreport unpacks core dumps into
-the tmpfs `/tmp` and has OOM-killed the desktop. docker at boot costs 0.8 s and 240 MB; the socket starts it on first
-use. GNOME Software's search provider starts its whole daemon (270 MB) on every overview search. kdump-tools is not
-installed.
-
-```sh
-sudo systemctl disable --now apport-autoreport.timer apport-autoreport.path apport-forward.socket
-sudo systemctl mask --now whoopsie.service whoopsie.path
-sudo systemctl disable docker.service && sudo systemctl enable docker.socket
-sudo systemctl disable --now ModemManager.service cups.service cups.socket cups.path cups-browsed.service
-sudo systemctl disable --now motd-news.timer ua-timer.timer
-gsettings set org.gnome.desktop.search-providers disabled "[..., 'org.gnome.Software.desktop']"
-# /etc/default/apport
-enabled=0
-```
-
 **Unattended upgrades off** · manual
 
 Why (inferred): updates happen by hand (`apt upgrade` or Software Updater), so nothing restarts services or swaps

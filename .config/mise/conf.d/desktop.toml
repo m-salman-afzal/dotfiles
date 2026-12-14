@@ -1,9 +1,8 @@
 #* What mise has no manager for: AppImages and GNOME extensions, through their initSystem/ scripts.
 
 [bootstrap.hooks.final]
-description = "AppImages, GNOME extensions + settings (first run only)"
+description = "AppImages; GNOME extensions + settings on the first run only (dconf load replaces live settings with the last daily dump)"
 run = [
   "bash ~/dotfiles/initSystem/initAppImage.sh",
-  #* once: dconf load replaces live settings with the last daily dump
   "[ -e ~/.local/state/dotfiles/gnome-restored ] || { bash ~/dotfiles/initSystem/initGnomeExtension.sh && mkdir -p ~/.local/state/dotfiles && touch ~/.local/state/dotfiles/gnome-restored; }",
 ]
