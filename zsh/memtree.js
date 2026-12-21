@@ -2,6 +2,7 @@
 // folder per app (systemd scope/service, named from its .desktop file), one task per process that prints its numbers
 // and full command line. Run by `memtree` (60-functions.zsh), which then opens the dekit TUI on it.
 // PSS/USS need smaps_rollup, which other users' processes (root services) don't let us read: those show RSS only.
+// App-level swap comes from the app's cgroup, readable for every app: it also counts swapped shared memory and tmpfs files.
 
 const HOME = std.env.get("HOME");
 const DESKTOP_DIRS = [
@@ -61,11 +62,12 @@ for (const pid of (await std.fs.readDir("/proc")).filter((e) => /^\d+$/.test(e))
     threads: field(status, "Threads"),
     cmd: cmdline.replace(/\0+$/, "").replaceAll("\0", " "),
     unit,
+    cgroup: cgroup?.match(/^0::(.*)$/m)?.[1] ?? "",
     readable: smaps !== null,
     rss: smaps ? field(smaps, "Rss") : field(status, "VmRSS"),
     pss: smaps ? field(smaps, "Pss") : 0,
     uss: smaps ? field(smaps, "Private_Clean") + field(smaps, "Private_Dirty") : 0,
-    swap: smaps ? field(smaps, "Swap") : field(status, "VmSwap"),
+    swap: smaps ? field(smaps, "SwapPss") : field(status, "VmSwap"),
   });
 }
 const byPid = new Map(procs.map((p) => [p.pid, p]));
@@ -83,7 +85,12 @@ for (const g of groups.values()) {
   g.readable = g.procs.some((p) => p.readable);
   g.size = g.readable ? sum(g.procs, "pss") : sum(g.procs, "rss");
   g.name = (await displayName(g.id)) ?? `${g.procs[0].comm}_${g.id}`;
+  const bytes = await Promise.all([...new Set(g.procs.map((p) => p.cgroup))].map((path) => read(`/sys/fs/cgroup${path}/memory.swap.current`)));
+  g.swap = Math.round(bytes.reduce((s, b) => s + Number(b ?? 0), 0) / 1024);
 }
+const meminfo = await read("/proc/meminfo");
+const swapTotal = field(meminfo, "SwapTotal");
+const swapUsed = swapTotal - field(meminfo, "SwapFree");
 const sorted = [...groups.values()].sort((a, b) => b.readable - a.readable || b.size - a.size);
 
 // smallest first: a long table scrolls in the pane, so the biggest rows and the header end up next to the totals
@@ -111,11 +118,35 @@ await task(
   "overview",
   `${c("1", "All processes by app")}, PSS order ${c("2", "(RSS for apps whose memory only root can read)")}\n\n` +
     table(
-      sorted.map((g) => ({ ...totals(g.procs), n: g.procs.length, label: g.name })),
-      { ...totals(procs), n: procs.length, label: "total" },
+      sorted.map((g) => ({ ...totals(g.procs), swap: h(g.swap), n: g.procs.length, label: g.name })),
+      { ...totals(procs), swap: h(swapUsed), n: procs.length, label: "total" },
       "procs",
       "App",
     ),
+);
+
+const noApp = { pss: "-", uss: "-", rss: "-", n: "-", label: "(no running app: tmpfs files, leftovers of exited apps)" };
+const unowned = Math.max(0, swapUsed - sum(sorted, "swap"));
+const topProcs = procs.filter((p) => p.swap).sort((a, b) => b.swap - a.swap).slice(0, 20);
+await task(
+  "swap",
+  `${c("1", "Top processes by swap")}\n\n` +
+    table(
+      topProcs.map((p) => ({ ...totals([p]), n: p.pid, label: `${p.comm}  ${c("2", groups.get(unitToId(p.unit)).name)}` })),
+      { ...totals(topProcs), n: topProcs.length, label: "total of these" },
+      "pid",
+      "Process",
+    ) +
+    `\n\n${c("1", "Apps by swap")} ${c("2", "(includes swapped shared memory, so it can exceed the app's processes)")}\n\n` +
+    table(
+      [...sorted.filter((g) => g.swap >= 1024).map((g) => ({ ...totals(g.procs), kb: g.swap, n: g.procs.length, label: g.name })), { ...noApp, kb: unowned }]
+        .sort((a, b) => b.kb - a.kb)
+        .map((r) => ({ ...r, swap: h(r.kb) })),
+      { ...totals(procs), swap: h(swapUsed), n: procs.length, label: `total, ${h(swapTotal - swapUsed)} of ${h(swapTotal)} swap free` },
+      "procs",
+      "App",
+    ),
+  label("swap", h(swapUsed)),
 );
 
 const used = new Set();

@@ -31,7 +31,7 @@ pss() {
 }
 
 # Every process's memory grouped by app in the dekit TUI: a folder per app (sorted by PSS), a task per process showing its
-# numbers and full command line. A snapshot (memtree.js); rerun to refresh. The runner is stopped when the TUI quits.
+# numbers and full command line, plus a swap view of what fills swap. A snapshot (memtree.js); rerun to refresh. The runner is stopped when the TUI quits.
 memtree() {
   local dir=$HOME/.cache/memtree
   mkdir -p $dir && (cd $dir && dekit $HOME/dotfiles/zsh/memtree.js) || return

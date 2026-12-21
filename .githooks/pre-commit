@@ -6,4 +6,6 @@ if ! command -v betterleaks > /dev/null; then
 	echo "pre-commit: betterleaks not installed yet (mise install), skipping secret scan" >&2
 	exit 0
 fi
-exec betterleaks git --pre-commit --staged --redact --no-banner --log-level warn -v .
+#* betterleaks 2 has no --pre-commit/--staged, so scan the staged diff on stdin (and never -v: it now means --validate, which sends finds to provider APIs)
+set -o pipefail
+git diff --cached --no-color --no-ext-diff | betterleaks stdin --redact --no-banner --log-level warn
