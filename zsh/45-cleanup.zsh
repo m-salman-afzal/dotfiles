@@ -38,7 +38,9 @@ alias cargoPrune='rm -rf ~/.cargo/registry/{cache,src}'
 # node-gyp/pip aren't installed to run theirs, TS typings are tsserver's
 alias devCachePrune='rm -rf ~/.cache/{node,node-gyp,typescript,pip}'
 
-alias trashPrune='gio trash --empty'
+# gio sends gvfsd-metadata one call per deleted file, and a node_modules' worth freezes gnome-shell for many minutes;
+# rm takes the home trash, gio then only has other drives' trash and read-only folders left
+alias trashPrune='rm -rf ~/.local/share/Trash/{files,info,expunged}; gio trash --empty'
 
 #* everything above: one y/N per command, showing what it currently takes up
 _bbStep() { # command, space-separated paths to size ('' = no size)
